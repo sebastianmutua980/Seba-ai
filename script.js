@@ -1,29 +1,25 @@
 const chatBox = document.getElementById("chatBox");
-const input = document.getElementById("userInput");
 const sendBtn = document.getElementById("sendBtn");
-const newChat = document.getElementById("newChat");
+const userInput = document.getElementById("userInput");
 
-function addMessage(text, type) {
+function addMessage(text, sender) {
     const div = document.createElement("div");
-    div.className = "message " + type;
-    div.innerHTML = text;
+    div.className = "ai-message";
+    div.innerHTML = `<b>${sender}:</b><br>${text}`;
     chatBox.appendChild(div);
     chatBox.scrollTop = chatBox.scrollHeight;
 }
 
-async function sendMessage() {
-    const message = input.value.trim();
+sendBtn.onclick = async () => {
+    const message = userInput.value.trim();
 
-    if (message === "") return;
+    if (!message) return;
 
-    addMessage(message, "user");
-    input.value = "";
-
-    addMessage("⏳ Seba AI is thinking...", "ai");
+    addMessage(message, "You");
+    userInput.value = "";
 
     try {
-
-        const response = await fetch("YOUR_CLOUDFLARE_WORKER_URL", {
+        const response = await fetch("https://sebaai.sebastianmutua580.workers.dev/", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -35,32 +31,8 @@ async function sendMessage() {
 
         const data = await response.json();
 
-        chatBox.lastChild.remove();
-
-        addMessage(data.reply, "ai");
-
+        addMessage(data.reply || "No response.", "Seba AI");
     } catch (err) {
-
-        chatBox.lastChild.remove();
-
-        addMessage("❌ Unable to reach Seba AI.", "ai");
-
+        addMessage("Error connecting to AI.", "Seba AI");
     }
-}
-
-sendBtn.addEventListener("click", sendMessage);
-
-input.addEventListener("keypress", function(e) {
-    if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        sendMessage();
-    }
-});
-
-newChat.addEventListener("click", function() {
-    chatBox.innerHTML = `
-    <div class="ai message">
-    👋 Hello! I'm <b>Seba AI</b>.<br><br>
-    Ask me anything.
-    </div>`;
-});
+};
